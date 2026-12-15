@@ -11,7 +11,7 @@ index 5d694ab..daa2757 100644
  
  # WTube
 diff --git a/app/build.gradle.kts b/app/build.gradle.kts
-index aa200f4..7d86f8f 100644
+index aa200f4..8066808 100644
 --- a/app/build.gradle.kts
 +++ b/app/build.gradle.kts
 @@ -12,15 +12,13 @@ kotlin {
@@ -27,8 +27,8 @@ index aa200f4..7d86f8f 100644
          targetSdk = 36
 -        versionCode = 54
 -        versionName = "0.31.0-flow.1"
-+        versionCode = 55
-+        versionName = "0.31.0-flow.2-glass"
++        versionCode = 56
++        versionName = "0.4-avelix-view"
          testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
          // Shown in Settings → О приложении.
          buildConfigField("String", "EXTRACTOR_VERSION", "\"${libs.versions.newpipeExtractor.get().take(7)}\"")
@@ -6914,7 +6914,7 @@ index 73fbfc4..0000000
 -
 -#endif
 diff --git a/app/src/main/kotlin/dev/wahha/wtube/FlowIntro.kt b/app/src/main/kotlin/dev/wahha/wtube/FlowIntro.kt
-index b01dfd1..b096c08 100644
+index b01dfd1..a169c95 100644
 --- a/app/src/main/kotlin/dev/wahha/wtube/FlowIntro.kt
 +++ b/app/src/main/kotlin/dev/wahha/wtube/FlowIntro.kt
 @@ -29,15 +29,15 @@ fun FlowIntro(content: @Composable () -> Unit) {
@@ -6922,14 +6922,14 @@ index b01dfd1..b096c08 100644
      LaunchedEffect(Unit) {
          if (!finished) {
 -            progress.animateTo(1f, tween(650))
-+            progress.animateTo(1f, tween(780))
++            progress.animateTo(1f, tween(480))
              finished = true
          }
      }
      Box(Modifier.fillMaxSize()) {
          content()
 -        AnimatedVisibility(visible = !finished, exit = fadeOut(tween(220))) {
-+        AnimatedVisibility(visible = !finished, exit = fadeOut(tween(300))) {
++        AnimatedVisibility(visible = !finished, exit = fadeOut(tween(160))) {
              Box(Modifier.fillMaxSize().background(
 -                Brush.radialGradient(listOf(Color(0xFF302050), Color(0xFF101019)))
 +                Brush.radialGradient(listOf(Color(0xFF60408A), Color(0xFF30235A), Color(0xFF151126)))
@@ -6945,10 +6945,11 @@ index b01dfd1..b096c08 100644
                          .border(1.dp, Color(0x88FFFFFF), shape),
                          contentAlignment = Alignment.Center) {
 -                        Text("F▷", color = Color.White, fontSize = 42.sp, fontWeight = FontWeight.Bold)
-+                        Text("FT", color = Color.White, fontSize = 42.sp, fontWeight = FontWeight.Bold)
++                        Text("AV", color = Color.White, fontSize = 42.sp, fontWeight = FontWeight.Bold)
                      }
                      Spacer(Modifier.height(20.dp))
-                     Text("FlowTube", color = Color.White, fontSize = 29.sp, fontWeight = FontWeight.SemiBold)
+-                    Text("FlowTube", color = Color.White, fontSize = 29.sp, fontWeight = FontWeight.SemiBold)
++                    Text("Avelix View", color = Color.White, fontSize = 29.sp, fontWeight = FontWeight.SemiBold)
 +                    Spacer(Modifier.height(6.dp))
 +                    Text("Liquid Glass", color = Color(0xFFC6BEDC), fontSize = 14.sp)
                  }
@@ -7265,10 +7266,19 @@ index cb8c0d7..539e6f4 100644
          /** Set around a blocking extractor call to keep what it gets for [replay]. */
          internal val observer = ThreadLocal<EarlyStreams?>()
 diff --git a/app/src/main/kotlin/dev/wahha/wtube/data/Settings.kt b/app/src/main/kotlin/dev/wahha/wtube/data/Settings.kt
-index 5387386..a1daf5b 100644
+index 5387386..df869f2 100644
 --- a/app/src/main/kotlin/dev/wahha/wtube/data/Settings.kt
 +++ b/app/src/main/kotlin/dev/wahha/wtube/data/Settings.kt
-@@ -76,8 +76,6 @@ data class AppSettings(
+@@ -45,6 +45,8 @@ data class AppSettings(
+     val pictureInPicture: Boolean = true,
+     val ambientMode: Boolean = true,
+     val liquidGlass: Boolean = true,
++    val realGlass: Boolean = false,
++    val viewTheme: String = "glass",
+     val saveHistory: Boolean = true,
+     /** Signed in: report what is watched here to the account's YouTube history. */
+     val reportWatching: Boolean = true,
+@@ -76,8 +78,6 @@ data class AppSettings(
      val deArrow: Boolean = false,
      /** Look for a newer release on GitHub at start. */
      val updateCheck: Boolean = true,
@@ -7277,7 +7287,17 @@ index 5387386..a1daf5b 100644
      /** Fullscreen: a vertical swipe on the brightness side sets the screen brightness for the video. */
      val gestureBrightness: Boolean = true,
      /** Fullscreen: a vertical swipe on the volume side sets the media volume. */
-@@ -138,7 +136,6 @@ object Settings {
+@@ -121,6 +121,9 @@ object Settings {
+     val PictureInPicture = booleanPreferencesKey("picture_in_picture")
+     val AmbientMode = booleanPreferencesKey("ambient_mode")
+     val LiquidGlass = booleanPreferencesKey("liquid_glass")
++    val RealGlass = booleanPreferencesKey("view_real_glass")
++    val ViewTheme = stringPreferencesKey("view_theme")
++    val ViewThemes = listOf("glass", "avelix", "fortnite", "stealth", "light")
+     val SaveHistory = booleanPreferencesKey("save_history")
+     val ReportWatching = booleanPreferencesKey("report_watching")
+     val SponsorBlockOn = booleanPreferencesKey("sponsor_block")
+@@ -138,7 +141,6 @@ object Settings {
      val CoverAccent = booleanPreferencesKey("cover_accent")
      val UpdateCheck = booleanPreferencesKey("update_check")
      val DeArrowOn = booleanPreferencesKey("dearrow")
@@ -7285,7 +7305,16 @@ index 5387386..a1daf5b 100644
      val GestureBrightness = booleanPreferencesKey("gesture_brightness")
      val GestureVolume = booleanPreferencesKey("gesture_volume")
      val GestureSwapSides = booleanPreferencesKey("gesture_swap_sides")
-@@ -239,7 +236,6 @@ object Settings {
+@@ -222,6 +224,8 @@ object Settings {
+         this[PictureInPicture] = settings.pictureInPicture
+         this[AmbientMode] = settings.ambientMode
+         this[LiquidGlass] = settings.liquidGlass
++        this[RealGlass] = settings.realGlass
++        this[ViewTheme] = settings.viewTheme
+         this[SaveHistory] = settings.saveHistory
+         this[ReportWatching] = settings.reportWatching
+         this[SponsorBlockOn] = settings.sponsorBlock
+@@ -239,7 +243,6 @@ object Settings {
          this[CoverAccent] = settings.coverAccent
          this[UpdateCheck] = settings.updateCheck
          this[DeArrowOn] = settings.deArrow
@@ -7293,7 +7322,16 @@ index 5387386..a1daf5b 100644
          this[GestureBrightness] = settings.gestureBrightness
          this[GestureVolume] = settings.gestureVolume
          this[GestureSwapSides] = settings.gestureSwapSides
-@@ -287,7 +283,6 @@ object Settings {
+@@ -270,6 +273,8 @@ object Settings {
+             pictureInPicture = this[PictureInPicture] ?: defaults.pictureInPicture,
+             ambientMode = this[AmbientMode] ?: defaults.ambientMode,
+             liquidGlass = this[LiquidGlass] ?: defaults.liquidGlass,
++            realGlass = this[RealGlass] ?: defaults.realGlass,
++            viewTheme = this[ViewTheme]?.takeIf { it in ViewThemes } ?: defaults.viewTheme,
+             saveHistory = this[SaveHistory] ?: defaults.saveHistory,
+             reportWatching = this[ReportWatching] ?: defaults.reportWatching,
+             sponsorBlock = this[SponsorBlockOn] ?: defaults.sponsorBlock,
+@@ -287,7 +292,6 @@ object Settings {
              coverAccent = this[CoverAccent] ?: defaults.coverAccent,
              updateCheck = this[UpdateCheck] ?: defaults.updateCheck,
              deArrow = this[DeArrowOn] ?: defaults.deArrow,
@@ -9720,7 +9758,7 @@ index 36c718c..2f5d3fb 100644
          }
  
 diff --git a/app/src/main/kotlin/dev/wahha/wtube/ui/WTubeApp.kt b/app/src/main/kotlin/dev/wahha/wtube/ui/WTubeApp.kt
-index ec13a66..390a1b8 100644
+index ec13a66..ee9c061 100644
 --- a/app/src/main/kotlin/dev/wahha/wtube/ui/WTubeApp.kt
 +++ b/app/src/main/kotlin/dev/wahha/wtube/ui/WTubeApp.kt
 @@ -84,15 +84,11 @@ import androidx.navigation.compose.rememberNavController
@@ -9739,7 +9777,15 @@ index ec13a66..390a1b8 100644
  import dev.wahha.wtube.player.LocalPlayerConnection
  import dev.wahha.wtube.player.LocalPlayerState
  import dev.wahha.wtube.player.rememberPlayerState
-@@ -132,7 +128,6 @@ import dev.wahha.wtube.ui.icon.VideoLibrary
+@@ -119,6 +115,7 @@ import dev.wahha.wtube.ui.glass.GlassSupported
+ import dev.wahha.wtube.ui.glass.GlassTab
+ import dev.wahha.wtube.ui.glass.LiquidGlassTabBar
+ import dev.wahha.wtube.ui.glass.LocalLiquidGlass
++import dev.wahha.wtube.ui.glass.LocalGlassStyle
+ import dev.wahha.wtube.ui.glass.drawInteractiveGlass
+ import dev.wahha.wtube.ui.glass.liquidTabBarWidth
+ import dev.wahha.wtube.ui.glass.rememberBackdrop
+@@ -132,7 +129,6 @@ import dev.wahha.wtube.ui.icon.VideoLibrary
  import dev.wahha.wtube.ui.icon.WIcons
  import dev.wahha.wtube.ui.library.HistoryScreen
  import dev.wahha.wtube.ui.library.StatsScreen
@@ -9747,7 +9793,7 @@ index ec13a66..390a1b8 100644
  import dev.wahha.wtube.ui.library.LibraryScreen
  import dev.wahha.wtube.ui.playlist.PlaylistScreen
  import dev.wahha.wtube.ui.search.SearchScreen
-@@ -161,7 +156,6 @@ import kotlinx.serialization.Serializable
+@@ -161,7 +157,6 @@ import kotlinx.serialization.Serializable
  @Serializable object DownloadsRoute
  @Serializable object HistoryRoute
  @Serializable object StatsRoute
@@ -9755,16 +9801,36 @@ index ec13a66..390a1b8 100644
  
  // The bar's tabs; Search is its own glass button beside the capsule, as in SimpMusic. Shorts only while the setting is on.
  private fun tabRoutes(shorts: Boolean): List<Any> = if (shorts) listOf(Home, Shorts, Subscriptions, Library) else listOf(Home, Subscriptions, Library)
-@@ -180,7 +174,7 @@ private val BottomBarSpace = BarHeight + 8.dp + 16.dp
+@@ -180,8 +175,8 @@ private val BottomBarSpace = BarHeight + 8.dp + 16.dp
  
  // Material's fade-through between tabs; pages slide in on the emphasized curve.
  private const val FADE_OUT_MS = 90
 -private const val FADE_IN_MS = 210
-+private const val FADE_IN_MS = 260
- private const val SLIDE_MS = 350
+-private const val SLIDE_MS = 350
++private const val FADE_IN_MS = 160
++private const val SLIDE_MS = 220
  private const val BAR_HIDE_MS = 250
  // Pixels a list must move in one step to count as scrolling, so a resting finger does not flicker the bar.
-@@ -217,7 +211,6 @@ fun WTubeApp(deepLink: LinkTarget? = null, onDeepLinkHandled: () -> Unit = {}) {
+ private const val BAR_SCROLL_SLOP = 6f
+@@ -189,7 +184,7 @@ private val EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
+ 
+ // Going back is Material's shared axis X: both pages shift a little to the right while the old one fades out
+ // and the previous one fades in. It plays once the gesture is released, not along with it.
+-private const val AXIS_MS = 300
++private const val AXIS_MS = 220
+ private val AxisShift = 30.dp
+ 
+ /** [deepLink] is where a shared or opened YouTube link points; [onDeepLinkHandled] clears it. */
+@@ -209,7 +204,7 @@ fun WTubeApp(deepLink: LinkTarget? = null, onDeepLinkHandled: () -> Unit = {}) {
+     val loginHidden by animateFloatAsState(if (destination.isOn(Login::class)) 1f else 0f, tween(SLIDE_MS))
+     // Glass over a WebView crashes it (native, in its Vulkan draw): the mini player stays flat on the sign-in
+     // page, from the moment it opens until it has slid away.
+-    val glass = GlassSupported && settings.liquidGlass && !destination.isOn(Login::class) && loginHidden == 0f
++    val glass = GlassSupported && settings.liquidGlass && settings.realGlass && !destination.isOn(Login::class) && loginHidden == 0f
+     // Only the capsule records into [glassLayer]; the search button and the mini player read the same sample.
+     val glassLayer = rememberGraphicsLayer()
+     val luminance = rememberGlassLuminance(glassLayer, enabled = glass)
+@@ -217,7 +212,6 @@ fun WTubeApp(deepLink: LinkTarget? = null, onDeepLinkHandled: () -> Unit = {}) {
      val video: VideoViewModel = viewModel()
      val scope = rememberCoroutineScope()
      Notices.Host()
@@ -9772,7 +9838,7 @@ index ec13a66..390a1b8 100644
      val sheet = remember { PlayerSheetState(scope) }
  
      val navigator = remember(navController) {
-@@ -272,10 +265,6 @@ fun WTubeApp(deepLink: LinkTarget? = null, onDeepLinkHandled: () -> Unit = {}) {
+@@ -272,10 +266,6 @@ fun WTubeApp(deepLink: LinkTarget? = null, onDeepLinkHandled: () -> Unit = {}) {
                  leaveVideo()
                  navController.navigate(StatsRoute)
              },
@@ -9783,7 +9849,24 @@ index ec13a66..390a1b8 100644
              back = { navController.popBackStack() },
          )
      }
-@@ -387,7 +376,6 @@ fun WTubeApp(deepLink: LinkTarget? = null, onDeepLinkHandled: () -> Unit = {}) {
+@@ -347,6 +337,7 @@ fun WTubeApp(deepLink: LinkTarget? = null, onDeepLinkHandled: () -> Unit = {}) {
+ 
+     CompositionLocalProvider(
+         LocalLiquidGlass provides glass,
++        LocalGlassStyle provides settings.liquidGlass,
+         LocalNavigator provides navigator,
+         LocalPlayerState provides playerState,
+         LocalBottomInset provides bottomInset,
+@@ -361,7 +352,7 @@ fun WTubeApp(deepLink: LinkTarget? = null, onDeepLinkHandled: () -> Unit = {}) {
+ 
+                 val axisShift = with(LocalDensity.current) { AxisShift.roundToPx() }
+                 // The backdrop source; the bar and the sheet below are its siblings, never its children.
+-                Box(Modifier.fillMaxSize().layerBackdrop(backdrop).nestedScroll(barScroll)) {
++                Box(Modifier.fillMaxSize().then(if (glass) Modifier.layerBackdrop(backdrop) else Modifier).nestedScroll(barScroll)) {
+                     NavHost(
+                         navController = navController,
+                         startDestination = Home,
+@@ -387,7 +378,6 @@ fun WTubeApp(deepLink: LinkTarget? = null, onDeepLinkHandled: () -> Unit = {}) {
                          composable<DownloadsRoute> { Page { DownloadsScreen() } }
                          composable<HistoryRoute> { Page { HistoryScreen() } }
                          composable<StatsRoute> { Page { StatsScreen() } }
@@ -9791,7 +9874,7 @@ index ec13a66..390a1b8 100644
                      }
                      // Keeps the clock and icons readable over text scrolling beneath the transparent status bar.
                      Box(
-@@ -477,7 +465,7 @@ private fun AnimatedContentTransitionScope<NavBackStackEntry>.betweenTopLevel():
+@@ -477,7 +467,7 @@ private fun AnimatedContentTransitionScope<NavBackStackEntry>.betweenTopLevel():
  // Fade-through: the old tab is gone before the new one appears, so two half-transparent pages never overlap.
  private fun fadeThroughIn(): EnterTransition =
      fadeIn(tween(FADE_IN_MS, delayMillis = FADE_OUT_MS, easing = LinearOutSlowInEasing)) +
@@ -9800,7 +9883,15 @@ index ec13a66..390a1b8 100644
  
  private fun fadeThroughOut(): ExitTransition = fadeOut(tween(FADE_OUT_MS, easing = FastOutLinearInEasing))
  
-@@ -590,30 +578,3 @@ private fun SearchButton(backdrop: LayerBackdrop, luminance: State<Float>, selec
+@@ -578,6 +568,7 @@ private fun SearchButton(backdrop: LayerBackdrop, luminance: State<Float>, selec
+                 interaction = interaction,
+                 fallbackColor = colors.surfaceContainerHigh,
+                 enabled = LocalLiquidGlass.current,
++                styled = LocalGlassStyle.current,
+             )
+             .clickable(interactionSource = null, indication = null, onClick = onClick)
+             .testTag("tab_search"),
+@@ -590,30 +581,3 @@ private fun SearchButton(backdrop: LayerBackdrop, luminance: State<Float>, selec
          )
      }
  }
@@ -9831,6 +9922,54 @@ index ec13a66..390a1b8 100644
 -        )
 -    }
 -}
+diff --git a/app/src/main/kotlin/dev/wahha/wtube/ui/account/AccountSheet.kt b/app/src/main/kotlin/dev/wahha/wtube/ui/account/AccountSheet.kt
+index 959b211..e532eb2 100644
+--- a/app/src/main/kotlin/dev/wahha/wtube/ui/account/AccountSheet.kt
++++ b/app/src/main/kotlin/dev/wahha/wtube/ui/account/AccountSheet.kt
+@@ -23,6 +23,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
+ import androidx.compose.material3.FilledTonalButton
+ import androidx.compose.material3.Icon
+ import androidx.compose.material3.IconButton
++import androidx.compose.material3.DropdownMenu
++import androidx.compose.material3.DropdownMenuItem
+ import androidx.compose.material3.MaterialTheme
+ import androidx.compose.material3.ModalBottomSheet
+ import androidx.compose.material3.Text
+@@ -64,16 +66,32 @@ import dev.wahha.wtube.ui.icon.Check
+ import dev.wahha.wtube.ui.icon.Logout
+ import dev.wahha.wtube.ui.icon.SwitchAccount
+ import dev.wahha.wtube.ui.icon.WIcons
++import dev.wahha.wtube.ui.icon.Settings
+ import kotlinx.coroutines.CancellationException
+ import kotlinx.coroutines.launch
+ 
+ /** The account in a screen header: the avatar opens the account sheet, signed out it opens sign-in. */
+ @Composable
+-fun AccountButton() {
++fun AccountButton(gear: Boolean = false) {
+     val nav = LocalNavigator.current
+     val session by Account.session.collectAsStateWithLifecycle()
+     var sheet by remember { mutableStateOf(false) }
+-    IconButton(onClick = { if (session == null) nav.openLogin() else sheet = true }, modifier = Modifier.testTag("account")) {
++    var menu by remember { mutableStateOf(false) }
++    if (gear) {
++        Box {
++            IconButton(onClick = { menu = true }, modifier = Modifier.testTag("open_settings")) {
++                Icon(WIcons.Settings, contentDescription = stringResource(R.string.settings), tint = MaterialTheme.colorScheme.onSurface)
++            }
++            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
++                DropdownMenuItem(text = { Text(session?.name ?: stringResource(R.string.account)) },
++                    leadingIcon = { Icon(WIcons.AccountCircle, contentDescription = null) },
++                    onClick = { menu = false; if (session == null) nav.openLogin() else sheet = true })
++                DropdownMenuItem(text = { Text(stringResource(R.string.settings)) },
++                    leadingIcon = { Icon(WIcons.Settings, contentDescription = null) },
++                    onClick = { menu = false; nav.openSettings() }, modifier = Modifier.testTag("settings_menu_item"))
++            }
++        }
++    } else IconButton(onClick = { if (session == null) nav.openLogin() else sheet = true }, modifier = Modifier.testTag("account")) {
+         val current = session
+         if (current?.avatar == null) {
+             Icon(WIcons.AccountCircle, contentDescription = stringResource(R.string.account), tint = MaterialTheme.colorScheme.onSurface)
 diff --git a/app/src/main/kotlin/dev/wahha/wtube/ui/account/LoginScreen.kt b/app/src/main/kotlin/dev/wahha/wtube/ui/account/LoginScreen.kt
 index f6191b1..3e4f8c0 100644
 --- a/app/src/main/kotlin/dev/wahha/wtube/ui/account/LoginScreen.kt
@@ -9934,11 +10073,87 @@ index 407e30d..7ae5f10 100644
          Row(
              Modifier.padding(start = side, end = side, top = 10.dp),
              horizontalArrangement = Arrangement.spacedBy(12.dp),
+diff --git a/app/src/main/kotlin/dev/wahha/wtube/ui/components/ScreenHeader.kt b/app/src/main/kotlin/dev/wahha/wtube/ui/components/ScreenHeader.kt
+index 8703c62..f2c157d 100644
+--- a/app/src/main/kotlin/dev/wahha/wtube/ui/components/ScreenHeader.kt
++++ b/app/src/main/kotlin/dev/wahha/wtube/ui/components/ScreenHeader.kt
+@@ -9,28 +9,21 @@ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.requiredSize
+ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.shape.RoundedCornerShape
+-import androidx.compose.material3.Icon
+-import androidx.compose.material3.IconButton
+ import androidx.compose.material3.MaterialTheme
+ import androidx.compose.material3.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.draw.clip
+-import androidx.compose.ui.platform.testTag
+ import androidx.compose.ui.res.painterResource
+-import androidx.compose.ui.res.stringResource
+ import androidx.compose.ui.unit.Dp
+ import androidx.compose.ui.unit.dp
+ import dev.wahha.wtube.R
+ import dev.wahha.wtube.ui.account.AccountButton
+-import dev.wahha.wtube.ui.icon.Settings
+-import dev.wahha.wtube.ui.icon.WIcons
+ 
+ /** Title row of a tab screen, with the account and the way into Settings on the right. */
+ @Composable
+ fun ScreenHeader(title: String, leading: @Composable () -> Unit = {}) {
+-    val nav = LocalNavigator.current
+     Row(
+         Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+         verticalAlignment = Alignment.CenterVertically,
+@@ -38,10 +31,7 @@ fun ScreenHeader(title: String, leading: @Composable () -> Unit = {}) {
+     ) {
+         leading()
+         Text(title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+-        AccountButton()
+-        IconButton(onClick = nav.openSettings, modifier = Modifier.testTag("open_settings")) {
+-            Icon(WIcons.Settings, contentDescription = stringResource(R.string.settings), tint = MaterialTheme.colorScheme.onSurface)
+-        }
++        AccountButton(gear = true)
+     }
+ }
+ 
 diff --git a/app/src/main/kotlin/dev/wahha/wtube/ui/glass/LiquidGlass.kt b/app/src/main/kotlin/dev/wahha/wtube/ui/glass/LiquidGlass.kt
-index 049db84..4e24820 100644
+index 049db84..2a059ab 100644
 --- a/app/src/main/kotlin/dev/wahha/wtube/ui/glass/LiquidGlass.kt
 +++ b/app/src/main/kotlin/dev/wahha/wtube/ui/glass/LiquidGlass.kt
-@@ -159,7 +159,7 @@ fun Modifier.drawInteractiveGlass(
+@@ -6,6 +6,7 @@ import androidx.compose.animation.core.Animatable
+ import androidx.compose.animation.core.spring
+ import androidx.compose.animation.core.tween
+ import androidx.compose.foundation.background
++import androidx.compose.foundation.border
+ import androidx.compose.foundation.gestures.awaitEachGesture
+ import androidx.compose.foundation.gestures.awaitFirstDown
+ import androidx.compose.runtime.Composable
+@@ -68,6 +69,7 @@ val GlassSupported: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAM
+ 
+ /** Glass on or off for the whole app: the device must support it and the user's setting must allow it. */
+ val LocalLiquidGlass = staticCompositionLocalOf { GlassSupported }
++val LocalGlassStyle = staticCompositionLocalOf { true }
+ 
+ /**
+  * The layer glass surfaces refract. The composable carrying [layerBackdrop] for it must be a SIBLING
+@@ -130,8 +132,13 @@ fun Modifier.drawInteractiveGlass(
+     highlight: Highlight = Highlight.Default,
+     // Callers pass LocalLiquidGlass.current; off draws the flat twin with the same shape and size.
+     enabled: Boolean = GlassSupported,
++    styled: Boolean = true,
+ ): Modifier {
+-    if (!enabled || !GlassSupported) return clip(shape).background(fallbackColor)
++    if (!enabled || !GlassSupported) {
++        val flat = clip(shape).background(fallbackColor)
++        return if (styled) flat.background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.10f), Color.Transparent)))
++            .border(1.dp, Color.White.copy(alpha = 0.14f), shape) else flat
++    }
+     return drawBackdrop(
+         backdrop = backdrop,
+         shape = { shape },
+@@ -159,7 +166,7 @@ fun Modifier.drawInteractiveGlass(
          },
          onDrawSurface = {
              val darken = lerp(0.12f, 0.5f, ((luminance() - 0.3f) / 0.5f).coerceIn(0f, 1f))
@@ -9947,6 +10162,18 @@ index 049db84..4e24820 100644
              val press = interaction?.pressProgress ?: 0f
              if (press > 0f) {
                  drawRect(
+diff --git a/app/src/main/kotlin/dev/wahha/wtube/ui/glass/LiquidGlassTabBar.kt b/app/src/main/kotlin/dev/wahha/wtube/ui/glass/LiquidGlassTabBar.kt
+index 502c4a8..ef95dc6 100644
+--- a/app/src/main/kotlin/dev/wahha/wtube/ui/glass/LiquidGlassTabBar.kt
++++ b/app/src/main/kotlin/dev/wahha/wtube/ui/glass/LiquidGlassTabBar.kt
+@@ -172,6 +172,7 @@ fun LiquidGlassTabBar(
+                     interaction = barInteraction,
+                     fallbackColor = colors.surfaceContainerHigh,
+                     enabled = glass,
++                    styled = LocalGlassStyle.current,
+                 ),
+         )
+ 
 diff --git a/app/src/main/kotlin/dev/wahha/wtube/ui/settings/BypassScreen.kt b/app/src/main/kotlin/dev/wahha/wtube/ui/settings/BypassScreen.kt
 deleted file mode 100644
 index cd941c9..0000000
@@ -10239,7 +10466,7 @@ index cd941c9..0000000
 -    )
 -}
 diff --git a/app/src/main/kotlin/dev/wahha/wtube/ui/settings/SettingsScreen.kt b/app/src/main/kotlin/dev/wahha/wtube/ui/settings/SettingsScreen.kt
-index eb76249..4f3f511 100644
+index eb76249..3cd673b 100644
 --- a/app/src/main/kotlin/dev/wahha/wtube/ui/settings/SettingsScreen.kt
 +++ b/app/src/main/kotlin/dev/wahha/wtube/ui/settings/SettingsScreen.kt
 @@ -68,7 +68,6 @@ import dev.wahha.wtube.data.SearchHistory
@@ -10258,23 +10485,38 @@ index eb76249..4f3f511 100644
      var sheet by rememberSaveable { mutableStateOf<SettingsSheet?>(null) }
      var clearOpen by rememberSaveable { mutableStateOf(false) }
      var exportOpen by rememberSaveable { mutableStateOf(false) }
-@@ -267,15 +265,6 @@ fun SettingsScreen() {
-             )
+@@ -238,6 +236,8 @@ fun SettingsScreen() {
          }
  
+         item { SectionHeader(stringResource(R.string.settings_appearance)) }
++        item { ValueRow(stringResource(R.string.view_theme), viewThemeName(settings.viewTheme)) { sheet = SettingsSheet.ViewTheme } }
++        item { SwitchRow(stringResource(R.string.view_real_glass), stringResource(R.string.view_real_glass_summary), settings.realGlass && GlassSupported, Settings.RealGlass, enabled = GlassSupported && settings.liquidGlass) }
+         item { ValueRow(stringResource(R.string.settings_language), languageChoiceName(settings.appLanguage)) { sheet = SettingsSheet.Language } }
+         item { ValueRow(stringResource(R.string.settings_font), stringResource(FontNames[settings.font.coerceIn(FontNames.indices)])) { sheet = SettingsSheet.Font } }
+         item {
+@@ -260,19 +260,9 @@ fun SettingsScreen() {
+         item {
+             SwitchRow(
+                 stringResource(R.string.settings_glass),
+-                stringResource(if (GlassSupported) R.string.settings_glass_summary else R.string.settings_glass_unsupported),
+-                settings.liquidGlass && GlassSupported,
++                stringResource(R.string.settings_glass_summary),
++                settings.liquidGlass,
+                 Settings.LiquidGlass,
+-                enabled = GlassSupported,
+-            )
+-        }
+-
 -        item { SectionHeader(stringResource(R.string.settings_network)) }
 -        item {
 -            ValueRow(
 -                stringResource(R.string.dpi_title),
 -                stringResource(if (settings.dpiBypass) R.string.settings_dpi_on else R.string.dpi_off),
 -                onClick = nav.openBypass,
--            )
--        }
--
-         item { SectionHeader(stringResource(R.string.settings_extensions)) }
-         item {
-             SwitchRow(stringResource(R.string.settings_sponsorblock), stringResource(R.string.settings_sponsorblock_summary), settings.sponsorBlock, Settings.SponsorBlockOn)
-@@ -352,24 +341,6 @@ fun SettingsScreen() {
+             )
+         }
+ 
+@@ -352,24 +342,6 @@ fun SettingsScreen() {
          item { SectionHeader(stringResource(R.string.settings_about)) }
          item { ValueRow(stringResource(R.string.settings_licenses), null) { licensesOpen = true } }
          item { ValueRow(stringResource(R.string.settings_version), "${BuildConfig.VERSION_NAME} (${BuildConfig.BUILD_TYPE})", onClick = null) }
@@ -10299,7 +10541,38 @@ index eb76249..4f3f511 100644
          item { ValueRow(stringResource(R.string.settings_extractor), BuildConfig.EXTRACTOR_VERSION, onClick = null) }
          item {
              ValueRow(stringResource(R.string.settings_share_log), stringResource(R.string.settings_share_log_summary)) {
-@@ -592,7 +563,7 @@ private fun SponsorCategoriesSheet(selected: Set<String>, onDismiss: () -> Unit)
+@@ -450,6 +422,7 @@ fun SettingsScreen() {
+             Settings.MembersOnlyFilter,
+             dismiss,
+         )
++        SettingsSheet.ViewTheme -> ChoiceSheet(stringResource(R.string.view_theme), Settings.ViewThemes, settings.viewTheme, { viewThemeName(it) }, Settings.ViewTheme, dismiss)
+         SettingsSheet.Hidden -> HiddenSheet(hidden, dismiss)
+         SettingsSheet.Language ->
+             ChoiceSheet(stringResource(R.string.settings_language), AppLanguage.Choices, settings.appLanguage, { languageChoiceName(it) }, Settings.AppLanguageChoice, dismiss)
+@@ -509,7 +482,7 @@ private fun qualityLabel(maxQuality: Int): String =
+     if (maxQuality == 0) stringResource(R.string.settings_quality_auto) else stringResource(R.string.settings_quality_max, maxQuality)
+ 
+ private enum class SettingsSheet {
+-    Quality, QualityMobile, Speed, DoubleTap, GestureSides, GestureZone, GestureSensitivity, SubtitleLanguage, SubtitleSize, SponsorCategories, MinDuration, MembersOnly, Language, Font, TextSize, Hidden,
++    Quality, QualityMobile, Speed, DoubleTap, GestureSides, GestureZone, GestureSensitivity, SubtitleLanguage, SubtitleSize, SponsorCategories, MinDuration, MembersOnly, Language, Font, TextSize, Hidden, ViewTheme,
+ }
+ 
+ /** Each language by its own name, so it can be found whatever the interface speaks now. */
+@@ -524,6 +497,13 @@ private fun languageChoiceName(choice: String) = stringResource(
+ 
+ // In the order of the theme's font families and text scales.
+ private val FontNames = listOf(R.string.settings_font_inter, R.string.settings_font_system, R.string.settings_font_montserrat)
++private fun viewThemeName(theme: String): String = when (theme) {
++    "avelix" -> "Avelix"
++    "fortnite" -> "Fortnite"
++    "stealth" -> "Stealth"
++    "light" -> "Light"
++    else -> "Liquid Glass"
++}
+ private val TextSizeNames = listOf(R.string.settings_text_small, R.string.settings_text_normal, R.string.settings_text_large)
+ 
+ // In the order of Settings.GestureZones and Settings.GestureSpans.
+@@ -592,7 +572,7 @@ private fun SponsorCategoriesSheet(selected: Set<String>, onDismiss: () -> Unit)
  private fun LicensesSheet(onDismiss: () -> Unit) {
      val context = LocalContext.current
      val text = remember {
@@ -10308,11 +10581,69 @@ index eb76249..4f3f511 100644
              runCatching { context.assets.open(name).bufferedReader().use { it.readText() } }.getOrDefault("")
          }
      }
+diff --git a/app/src/main/kotlin/dev/wahha/wtube/ui/shorts/ShortsScreen.kt b/app/src/main/kotlin/dev/wahha/wtube/ui/shorts/ShortsScreen.kt
+index dfa3c05..3763b44 100644
+--- a/app/src/main/kotlin/dev/wahha/wtube/ui/shorts/ShortsScreen.kt
++++ b/app/src/main/kotlin/dev/wahha/wtube/ui/shorts/ShortsScreen.kt
+@@ -97,6 +97,7 @@ import dev.wahha.wtube.ui.components.systemBottom
+ import dev.wahha.wtube.ui.components.systemTop
+ import dev.wahha.wtube.ui.components.viewsText
+ import dev.wahha.wtube.ui.glass.LocalLiquidGlass
++import dev.wahha.wtube.ui.glass.LocalGlassStyle
+ import dev.wahha.wtube.ui.glass.drawInteractiveGlass
+ import dev.wahha.wtube.ui.glass.rememberBackdrop
+ import dev.wahha.wtube.ui.glass.rememberGlassInteraction
+@@ -265,7 +266,7 @@ private fun ShortPageView(
+         // A landscape phone has no height for the column of buttons: they go in a row.
+         val low = maxHeight < LOW_WINDOW
+         // What the glass refracts: a sibling of the buttons, never their parent.
+-        Box(Modifier.fillMaxSize().layerBackdrop(backdrop)) {
++        Box(Modifier.fillMaxSize().then(if (LocalLiquidGlass.current) Modifier.layerBackdrop(backdrop) else Modifier)) {
+             AsyncImage(item.thumbnail, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+             // Only the short on screen has a surface. A page off screen is never drawn, so its TextureView
+             // would get its surface only as the swipe brings it in, and stay opaque black until a frame comes:
+@@ -475,6 +476,7 @@ private fun GlassButton(
+                     interaction = interaction,
+                     fallbackColor = colors.surfaceContainerHigh.copy(alpha = 0.6f),
+                     enabled = LocalLiquidGlass.current,
++                    styled = LocalGlassStyle.current,
+                 )
+                 .clickable(interactionSource = null, indication = null, onClick = onClick),
+             contentAlignment = Alignment.Center,
+diff --git a/app/src/main/kotlin/dev/wahha/wtube/ui/theme/CoverAccent.kt b/app/src/main/kotlin/dev/wahha/wtube/ui/theme/CoverAccent.kt
+index d8af813..f8cb1ca 100644
+--- a/app/src/main/kotlin/dev/wahha/wtube/ui/theme/CoverAccent.kt
++++ b/app/src/main/kotlin/dev/wahha/wtube/ui/theme/CoverAccent.kt
+@@ -3,8 +3,6 @@ package dev.wahha.wtube.ui.theme
+ import android.graphics.Bitmap
+ import android.graphics.Color as AndroidColor
+ import android.util.LruCache
+-import androidx.compose.animation.animateColorAsState
+-import androidx.compose.animation.core.tween
+ import androidx.compose.material3.MaterialTheme
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.LaunchedEffect
+@@ -38,11 +36,11 @@ fun CoverAccent(thumbnail: String?, content: @Composable () -> Unit) {
+     val settings by Settings.current.collectAsState()
+     val context = LocalContext.current
+     var found by remember { mutableStateOf<Color?>(null) }
+-    LaunchedEffect(thumbnail, settings.coverAccent) {
+-        found = if (!settings.coverAccent || thumbnail == null) null else dominantColor(context, thumbnail)
++    LaunchedEffect(thumbnail, settings.coverAccent, settings.viewTheme) {
++        found = if (!settings.coverAccent || thumbnail == null || settings.viewTheme != "glass") null else dominantColor(context, thumbnail)
+     }
+-    val seed by animateColorAsState(found ?: Seed, tween(600), label = "coverAccent")
+-    MaterialTheme(colorScheme = wtubeColorScheme(seed, settings.pureBlack), typography = MaterialTheme.typography, content = content)
++    val seed = if (settings.coverAccent && settings.viewTheme == "glass") found ?: themeSeed(settings.viewTheme) else themeSeed(settings.viewTheme)
++    MaterialTheme(colorScheme = wtubeColorScheme(seed, settings.pureBlack, settings.viewTheme), typography = MaterialTheme.typography, content = content)
+ }
+ 
+ private suspend fun dominantColor(context: android.content.Context, url: String): Color? {
 diff --git a/app/src/main/kotlin/dev/wahha/wtube/ui/theme/Theme.kt b/app/src/main/kotlin/dev/wahha/wtube/ui/theme/Theme.kt
-index 8918a6f..14d8aa4 100644
+index 8918a6f..4528b56 100644
 --- a/app/src/main/kotlin/dev/wahha/wtube/ui/theme/Theme.kt
 +++ b/app/src/main/kotlin/dev/wahha/wtube/ui/theme/Theme.kt
-@@ -17,8 +17,8 @@ import androidx.compose.ui.graphics.Color
+@@ -17,14 +17,22 @@ import androidx.compose.ui.graphics.Color
  import com.materialkolor.PaletteStyle
  import com.materialkolor.rememberDynamicColorScheme
  
@@ -10320,14 +10651,50 @@ index 8918a6f..14d8aa4 100644
 -internal val Seed = Color(0xFF8ECAE6)
 +// ClassFlow-inspired lavender seed for the dark scheme.
 +internal val Seed = Color(0xFFB49AFF)
++
++internal fun themeSeed(theme: String): Color = when (theme) {
++    "avelix" -> Color(0xFF8799FF)
++    "fortnite" -> Color(0xFF00CFFF)
++    "stealth" -> Color(0xFFFF984B)
++    "light" -> Color(0xFF6955A8)
++    else -> Seed
++}
  
  @OptIn(ExperimentalMaterial3Api::class)
  @Composable
-@@ -47,7 +47,16 @@ internal fun wtubeColorScheme(seed: Color, pureBlack: Boolean): ColorScheme {
+ fun WTubeTheme(content: @Composable () -> Unit) {
+     val settings by Settings.current.collectAsState()
+-    val colorScheme = wtubeColorScheme(Seed, settings.pureBlack)
++    val colorScheme = wtubeColorScheme(themeSeed(settings.viewTheme), settings.pureBlack, settings.viewTheme)
+     // SimpMusic uses MaterialExpressiveTheme, which stable androidx material3 keeps internal.
+     MaterialTheme(
+         colorScheme = colorScheme,
+@@ -40,14 +48,34 @@ fun WTubeTheme(content: @Composable () -> Unit) {
+ 
+ /** The dark scheme generated from [seed]; with [pureBlack] the page itself goes black, raised surfaces keep their tint. */
+ @Composable
+-internal fun wtubeColorScheme(seed: Color, pureBlack: Boolean): ColorScheme {
++internal fun wtubeColorScheme(seed: Color, pureBlack: Boolean, theme: String = "glass"): ColorScheme {
+     val tinted = rememberDynamicColorScheme(
+         seedColor = seed,
+-        isDark = true,
++        isDark = theme != "light",
          style = PaletteStyle.TonalSpot,
      )
-     return remember(tinted, pureBlack) {
+-    return remember(tinted, pureBlack) {
 -        if (pureBlack) tinted.copy(background = Color.Black, surface = Color.Black, surfaceDim = Color.Black, surfaceContainerLowest = Color.Black) else tinted
++    return remember(tinted, pureBlack, theme) {
++        if (theme == "light") return@remember tinted
++        val bg = when (theme) {
++            "avelix" -> Color(0xFF101420)
++            "fortnite" -> Color(0xFF17133D)
++            "stealth" -> Color(0xFF141516)
++            else -> Color(0xFF151126)
++        }
++        if (theme != "glass") {
++            val palette = tinted.copy(background = bg, surface = bg, surfaceDim = bg)
++            return@remember if (pureBlack) palette.copy(background = Color.Black, surface = Color.Black, surfaceDim = Color.Black) else palette
++        }
 +        val glass = tinted.copy(
 +            background = Color(0xFF151126), surface = Color(0xFF201A35),
 +            surfaceDim = Color(0xFF151126), surfaceContainerLowest = Color(0xFF19152C),
@@ -10341,6 +10708,261 @@ index 8918a6f..14d8aa4 100644
      }
  }
  
+diff --git a/app/src/main/kotlin/dev/wahha/wtube/ui/video/FullscreenPanels.kt b/app/src/main/kotlin/dev/wahha/wtube/ui/video/FullscreenPanels.kt
+index 9da02b5..b21ca7c 100644
+--- a/app/src/main/kotlin/dev/wahha/wtube/ui/video/FullscreenPanels.kt
++++ b/app/src/main/kotlin/dev/wahha/wtube/ui/video/FullscreenPanels.kt
+@@ -12,6 +12,7 @@ import androidx.compose.animation.slideInVertically
+ import androidx.compose.animation.slideOutHorizontally
+ import androidx.compose.animation.slideOutVertically
+ import androidx.compose.foundation.background
++import androidx.compose.foundation.border
+ import androidx.compose.foundation.clickable
+ import androidx.compose.foundation.gestures.detectTapGestures
+ import androidx.compose.foundation.gestures.detectVerticalDragGestures
+@@ -32,12 +33,14 @@ import androidx.compose.foundation.layout.imePadding
+ import androidx.compose.foundation.layout.only
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.width
++import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.layout.windowInsetsPadding
+ import androidx.compose.foundation.lazy.LazyRow
+ import androidx.compose.foundation.lazy.items
+ import androidx.compose.foundation.rememberScrollState
+ import androidx.compose.foundation.shape.RoundedCornerShape
+ import androidx.compose.material3.MaterialTheme
++import androidx.compose.material3.Icon
+ import androidx.compose.material3.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.getValue
+@@ -46,6 +49,8 @@ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.draw.clip
+ import androidx.compose.ui.graphics.Brush
++import androidx.compose.ui.graphics.Color
++import androidx.compose.ui.graphics.vector.ImageVector
+ import androidx.compose.ui.graphics.graphicsLayer
+ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+ import androidx.compose.ui.input.pointer.pointerInput
+@@ -57,6 +62,7 @@ import androidx.compose.ui.text.style.TextOverflow
+ import androidx.compose.ui.unit.dp
+ import dev.wahha.wtube.R
+ import dev.wahha.wtube.data.VideoItem
++import dev.wahha.wtube.data.innertube.LikeStatus
+ import dev.wahha.wtube.data.formatCompact
+ import dev.wahha.wtube.ui.components.Thumbnail
+ import dev.wahha.wtube.ui.components.VideoBadge
+@@ -109,6 +115,34 @@ internal fun FullscreenActions(vm: VideoViewModel, onPanel: (FullscreenPanel) ->
+     }
+ }
+ 
++/** Small static glass buttons for a wide video watched upright, with the normal controls hidden. */
++@Composable
++internal fun PortraitVideoActions(vm: VideoViewModel, onComments: () -> Unit, onSave: (String) -> Unit) {
++    val details = vm.details ?: return
++    val state = vm.state
++    val context = LocalContext.current
++    val accent = MaterialTheme.colorScheme.primary
++    Column(verticalArrangement = Arrangement.spacedBy(3.dp), horizontalAlignment = Alignment.End) {
++        PortraitAction(WIcons.ThumbUp, stringResource(R.string.video_like), state?.like == LikeStatus.LIKE,
++            enabled = state != null, onClick = { vm.rate(LikeStatus.LIKE) })
++        PortraitAction(WIcons.Comment, stringResource(R.string.video_comments), enabled = vm.comments != null, onClick = onComments)
++        PortraitAction(WIcons.Share, stringResource(R.string.video_share), onClick = { shareVideo(context, details.item) })
++        if (state != null) PortraitAction(WIcons.PlaylistAdd, stringResource(R.string.video_save), onClick = { onSave(details.item.id) })
++    }
++}
++
++@Composable
++private fun PortraitAction(icon: ImageVector, label: String, selected: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
++    val shape = RoundedCornerShape(13.dp)
++    val accent = MaterialTheme.colorScheme.primary
++    Box(Modifier.size(40.dp).clip(shape)
++        .background(Brush.verticalGradient(listOf(Color(0xDB38304C), Color(0xDC171323))))
++        .border(1.dp, accent.copy(alpha = 0.75f), shape)
++        .clickable(enabled = enabled, onClick = onClick), contentAlignment = Alignment.Center) {
++        Icon(icon, contentDescription = label, tint = if (selected) Color(0xFFD2B7FF) else Color.White.copy(alpha = if (enabled) 1f else 0.55f), modifier = Modifier.size(20.dp))
++    }
++}
++
+ /** The open [panel] over the fullscreen video; [onPanel] with null closes it. */
+ @Composable
+ internal fun FullscreenPanels(vm: VideoViewModel, panel: FullscreenPanel?, shelfProgress: () -> Float, onShelfDrag: (Float) -> Unit, onShelfEnd: (open: Boolean) -> Unit, onPanel: (FullscreenPanel?) -> Unit, onSeek: (Long) -> Unit) {
+diff --git a/app/src/main/kotlin/dev/wahha/wtube/ui/video/PlayerSheet.kt b/app/src/main/kotlin/dev/wahha/wtube/ui/video/PlayerSheet.kt
+index 9afa070..be230da 100644
+--- a/app/src/main/kotlin/dev/wahha/wtube/ui/video/PlayerSheet.kt
++++ b/app/src/main/kotlin/dev/wahha/wtube/ui/video/PlayerSheet.kt
+@@ -88,6 +88,7 @@ import dev.wahha.wtube.ui.components.LocalWindowLayout
+ import dev.wahha.wtube.ui.components.SaveSheet
+ import dev.wahha.wtube.ui.components.VideoOrigin
+ import dev.wahha.wtube.ui.glass.LocalLiquidGlass
++import dev.wahha.wtube.ui.glass.LocalGlassStyle
+ import dev.wahha.wtube.ui.glass.drawInteractiveGlass
+ import kotlinx.coroutines.CoroutineScope
+ import kotlinx.coroutines.Job
+@@ -360,6 +361,15 @@ fun PlayerSheet(
+     LaunchedEffect(fullscreen) { if (!fullscreen) panel = null }
+     // Here, not in the fullscreen controls: those leave the screen when they hide, and the sheet went with them.
+     var saving by remember { mutableStateOf<String?>(null) }
++    var portraitComments by remember(vm.id) { mutableStateOf(false) }
++    val portraitCommentData = vm.comments
++    if (portraitComments && portraitCommentData != null && sheet.expanded && !fullscreen) {
++        val onLink = rememberLinkHandler(vm.id.orEmpty()) { ms -> player?.run { seekTo(ms); play() } }
++        CommentsSheet(portraitCommentData, onLink, onDismiss = { portraitComments = false })
++    }
++    LaunchedEffect(sheet.expanded, fullscreen) {
++        if (!sheet.expanded || fullscreen) portraitComments = false
++    }
+     saving?.let { id -> CompositionLocalProvider(LocalFullscreen provides fullscreen) { SaveSheet(id, onDismiss = { saving = null }) } }
+     // How far the shelf of more videos is in: follows a swipe up, then settles; the panel state says where it stays.
+     val scope = rememberCoroutineScope()
+@@ -458,6 +468,7 @@ fun PlayerSheet(
+                                 interaction = null,
+                                 fallbackColor = colors.surfaceContainerHigh,
+                                 enabled = glass,
++                                styled = LocalGlassStyle.current,
+                             ),
+                         )
+                     }
+@@ -538,6 +549,11 @@ fun PlayerSheet(
+                                 membersOnly = membersOnlyCover != null,
+                                 loadFailed = vm.error != null,
+                                 fullscreenActions = { FullscreenActions(vm, onPanel = { panel = it }, onSave = { saving = it }) },
++                                portraitActions = {
++                                    if (horizontal && windowLayout.width < windowLayout.height && windowLayout.width - windowLayout.sideWidth >= 320.dp) {
++                                        PortraitVideoActions(vm, onComments = { portraitComments = true }, onSave = { saving = it })
++                                    }
++                                },
+                             )
+                         } else {
+                             Box(videoModifier.background(colors.scrim))
+diff --git a/app/src/main/kotlin/dev/wahha/wtube/ui/video/VideoPage.kt b/app/src/main/kotlin/dev/wahha/wtube/ui/video/VideoPage.kt
+index 0093d35..d2a0874 100644
+--- a/app/src/main/kotlin/dev/wahha/wtube/ui/video/VideoPage.kt
++++ b/app/src/main/kotlin/dev/wahha/wtube/ui/video/VideoPage.kt
+@@ -14,6 +14,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+ import androidx.compose.ui.platform.LocalHapticFeedback
+ import dev.wahha.wtube.download.DownloadState
+ import dev.wahha.wtube.ui.icon.Article
++import dev.wahha.wtube.ui.icon.Comment
+ import dev.wahha.wtube.ui.icon.DownloadDone
+ import dev.wahha.wtube.ui.icon.Download
+ import dev.wahha.wtube.ui.downloads.DownloadSheet
+@@ -33,6 +34,7 @@ import androidx.compose.runtime.mutableIntStateOf
+ import android.os.Build
+ import androidx.compose.animation.animateContentSize
+ import androidx.compose.foundation.background
++import androidx.compose.foundation.border
+ import androidx.compose.foundation.clickable
+ import androidx.compose.foundation.horizontalScroll
+ import androidx.compose.foundation.layout.Arrangement
+@@ -70,6 +72,7 @@ import androidx.compose.ui.draw.blur
+ import androidx.compose.ui.draw.clip
+ import androidx.compose.ui.graphics.BlendMode
+ import androidx.compose.ui.graphics.Brush
++import androidx.compose.ui.graphics.Color
+ import androidx.compose.ui.graphics.ColorFilter
+ import androidx.compose.ui.graphics.vector.ImageVector
+ import androidx.compose.ui.layout.ContentScale
+@@ -439,32 +442,14 @@ private fun relatedFor(details: VideoDetails, enabled: Boolean): List<Item> {
+  */
+ @Composable
+ internal fun AmbientGlow(thumbnail: String?) {
+-    if (thumbnail == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+-    val background = MaterialTheme.colorScheme.background
+-    // The blurred cover is mostly skin and red text, i.e. orange; the hue comes from the cover accent instead.
+-    val hue = ColorFilter.tint(MaterialTheme.colorScheme.primary, BlendMode.Hue)
++    if (thumbnail == null) return
++    val colors = MaterialTheme.colorScheme
+     val top = systemTop()
+     BoxWithConstraints(Modifier.fillMaxWidth()) {
+         val height = top + maxWidth * 9f / 16f + 240.dp
+-        Box(Modifier.fillMaxWidth().height(height)) {
+-            AsyncImage(
+-                model = thumbnail,
+-                contentDescription = null,
+-                contentScale = ContentScale.Crop,
+-                colorFilter = hue,
+-                modifier = Modifier.matchParentSize().blur(72.dp, BlurredEdgeTreatment.Rectangle).alpha(0.6f),
+-            )
+-            Box(
+-                Modifier.matchParentSize().background(
+-                    Brush.verticalGradient(
+-                        0f to background.copy(alpha = 0f),
+-                        0.45f to background.copy(alpha = 0.3f),
+-                        0.75f to background.copy(alpha = 0.8f),
+-                        1f to background,
+-                    ),
+-                ),
+-            )
+-        }
++        Box(Modifier.fillMaxWidth().height(height).background(
++            Brush.verticalGradient(listOf(colors.primary.copy(alpha = 0.30f), colors.background))
++        ))
+     }
+ }
+ 
+@@ -533,12 +518,13 @@ private fun Details(vm: VideoViewModel, details: VideoDetails, comments: VideoCo
+         }
+         item(key = "actions") {
+             Row(
+-                Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
++                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)
++                    .clip(RoundedCornerShape(18.dp))
++                    .background(Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f), MaterialTheme.colorScheme.surfaceContainerHigh)))
++                    .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f), RoundedCornerShape(18.dp))
++                    .horizontalScroll(rememberScrollState()).padding(8.dp),
+                 horizontalArrangement = Arrangement.spacedBy(8.dp),
+             ) {
+-                if (queue.isNotEmpty()) {
+-                    ActionPill(WIcons.PlaylistPlay, stringResource(R.string.queue_count, queue.size)) { queueOpen = true }
+-                }
+                 if (state != null) {
+                     RatingPill(state.like, vm.likes, vm.dislikesShown) {
+                         haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+@@ -549,7 +535,11 @@ private fun Details(vm: VideoViewModel, details: VideoDetails, comments: VideoCo
+                     if (details.likes >= 0) ActionPill(WIcons.ThumbUp, formatCompact(details.likes), onClick = null)
+                     if (vm.dislikes >= 0) ActionPill(WIcons.ThumbDown, formatCompact(vm.dislikes), onClick = null)
+                 }
++                ActionPill(WIcons.Comment, stringResource(R.string.video_comments)) { commentsOpen = true }
+                 ActionPill(WIcons.Share, stringResource(R.string.video_share)) { shareVideo(context, video) }
++                if (queue.isNotEmpty()) {
++                    ActionPill(WIcons.PlaylistPlay, stringResource(R.string.queue_count, queue.size)) { queueOpen = true }
++                }
+                 if (details.captions.isNotEmpty()) {
+                     ActionPill(WIcons.Article, stringResource(R.string.video_transcript)) { transcriptOpen = true }
+                 }
+@@ -620,6 +610,7 @@ internal fun ActionPill(icon: ImageVector, text: String, onClick: (() -> Unit)?)
+     Row(
+         Modifier.clip(CapsuleShape)
+             .background(colors.surfaceContainerHigh.copy(alpha = 0.85f))
++            .border(1.dp, colors.primary.copy(alpha = 0.20f), CapsuleShape)
+             .clickable(enabled = onClick != null) { onClick?.invoke() }
+             .padding(horizontal = 16.dp, vertical = 9.dp),
+         verticalAlignment = Alignment.CenterVertically,
+diff --git a/app/src/main/kotlin/dev/wahha/wtube/ui/video/VideoPlayer.kt b/app/src/main/kotlin/dev/wahha/wtube/ui/video/VideoPlayer.kt
+index 7c00b6c..ca20682 100644
+--- a/app/src/main/kotlin/dev/wahha/wtube/ui/video/VideoPlayer.kt
++++ b/app/src/main/kotlin/dev/wahha/wtube/ui/video/VideoPlayer.kt
+@@ -185,6 +185,7 @@ fun VideoPlayer(
+     loadFailed: Boolean = false,
+     // YouTube refused the video to non-members: nothing to control, only the reason and the way out.
+     membersOnly: Boolean = false,
++    portraitActions: @Composable () -> Unit = {},
+ ) {
+     val colors = MaterialTheme.colorScheme
+     val settings by Settings.current.collectAsStateWithLifecycle()
+@@ -462,6 +463,11 @@ fun VideoPlayer(
+             )
+         }
+ 
++        // The upright wide-video action rail appears only after normal playback controls hide.
++        if (showControls && !controlsVisible && !ended && scrub == null && !fullscreen) {
++            Box(Modifier.align(Alignment.CenterEnd).padding(end = 6.dp)) { portraitActions() }
++        }
++
+         // While the controls are hidden a hairline keeps the progress in sight, as in YouTube.
+         if (showControls && !controlsVisible && !fullscreen && state.duration > 0) {
+             Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(2.dp).progressLine(state, colors.primary))
 diff --git a/app/src/main/res/drawable/flowtube_icon.xml b/app/src/main/res/drawable/flowtube_icon.xml
 index a029f77..7868003 100644
 --- a/app/src/main/res/drawable/flowtube_icon.xml
@@ -10356,7 +10978,7 @@ index a029f77..7868003 100644
 +    <path android:fillColor="#FFFFFF" android:pathData="M59,32H84V40H75V76H67V40H59Z" />
  </vector>
 diff --git a/app/src/main/res/drawable/ic_launcher_foreground.xml b/app/src/main/res/drawable/ic_launcher_foreground.xml
-index 42090a6..c8aed54 100644
+index 42090a6..a7aa29d 100644
 --- a/app/src/main/res/drawable/ic_launcher_foreground.xml
 +++ b/app/src/main/res/drawable/ic_launcher_foreground.xml
 @@ -25,9 +25,9 @@
@@ -10364,15 +10986,28 @@ index 42090a6..c8aed54 100644
      <path
          android:fillColor="#00000000"
 -        android:pathData="M41.82,45.59L47.91,62.41L54,49.07L60.09,62.41L66.18,45.59"
-+        android:pathData="M38,65V43H50 M38,54H48 M56,43H70 M63,43V65"
++        android:pathData="M37,65L45,43L53,65 M40,57H50 M55,43L63,65L71,43"
          android:strokeColor="#FFFFFFFF"
          android:strokeLineCap="round"
          android:strokeLineJoin="round"
 -        android:strokeWidth="5.22" />
 +        android:strokeWidth="3.8" />
  </vector>
+diff --git a/app/src/main/res/drawable/ic_launcher_monochrome.xml b/app/src/main/res/drawable/ic_launcher_monochrome.xml
+index ae23485..204a585 100644
+--- a/app/src/main/res/drawable/ic_launcher_monochrome.xml
++++ b/app/src/main/res/drawable/ic_launcher_monochrome.xml
+@@ -12,7 +12,7 @@
+         android:strokeWidth="2" />
+     <path
+         android:fillColor="#00000000"
+-        android:pathData="M41.82,45.59L47.91,62.41L54,49.07L60.09,62.41L66.18,45.59"
++        android:pathData="M37,65L45,43L53,65 M40,57H50 M55,43L63,65L71,43"
+         android:strokeColor="#FFFFFFFF"
+         android:strokeLineCap="round"
+         android:strokeLineJoin="round"
 diff --git a/app/src/main/res/values-en/strings.xml b/app/src/main/res/values-en/strings.xml
-index 78855eb..13c04e1 100644
+index 78855eb..74faaa9 100644
 --- a/app/src/main/res/values-en/strings.xml
 +++ b/app/src/main/res/values-en/strings.xml
 @@ -297,7 +297,7 @@
@@ -10380,7 +11015,7 @@ index 78855eb..13c04e1 100644
      <string name="members_only_badge">Members only</string>
      <string name="members_only_title">Members-only video</string>
 -    <string name="members_only_body">Only the channel\'s members can watch this video. WTube does not play such videos yet: you can watch it in the YouTube app or in a browser.</string>
-+    <string name="members_only_body">Only the channel\'s members can watch this video. FlowTube does not play such videos yet: you can watch it in the YouTube app or in a browser.</string>
++    <string name="members_only_body">Only the channel\'s members can watch this video. Avelix View does not play such videos yet: you can watch it in the YouTube app or in a browser.</string>
      <string name="members_only_open">Open in YouTube</string>
      <string name="members_only_join">Join</string>
      <string name="members_only_channel">Go to channel</string>
@@ -10390,16 +11025,16 @@ index 78855eb..13c04e1 100644
      <string name="error_network">Can\'t reach YouTube. Check your internet connection.</string>
 -    <string name="home_account_failed">YouTube Home did not load, showing WTube\'s own recommendations. %1$s</string>
 -    <string name="home_account_empty">YouTube gave no recommendations (watch history may be off), showing WTube\'s own</string>
-+    <string name="home_account_failed">YouTube Home did not load, showing FlowTube\'s own recommendations. %1$s</string>
-+    <string name="home_account_empty">YouTube gave no recommendations (watch history may be off), showing FlowTube\'s own</string>
++    <string name="home_account_failed">YouTube Home did not load, showing Avelix View\'s own recommendations. %1$s</string>
++    <string name="home_account_empty">YouTube gave no recommendations (watch history may be off), showing Avelix View\'s own</string>
      <string name="error_http">YouTube returned an error. Try again later.</string>
      <string name="error_unavailable">Video unavailable</string>
 -    <string name="error_age">Age-restricted video: WTube can\'t open it</string>
-+    <string name="error_age">Age-restricted video: FlowTube can\'t open it</string>
++    <string name="error_age">Age-restricted video: Avelix View can\'t open it</string>
      <string name="error_geo">Not available in your country</string>
      <string name="error_paid">Paid content</string>
      <string name="error_members">This video is for channel members only</string>
-@@ -473,58 +473,5 @@
+@@ -473,58 +473,8 @@
      <string name="chat_pinned">Pinned</string>
      <string name="player_go_live">Go live</string>
      <!-- Blocking bypass (dpi/) -->
@@ -10457,6 +11092,9 @@ index 78855eb..13c04e1 100644
 -    <string name="dpi_channel">Blocking bypass</string>
 -    <string name="dpi_broken_title">The bypass stopped working</string>
 -    <string name="dpi_broken_text">YouTube is not loading again. Find a way again?</string>
++    <string name="view_theme">Appearance theme</string>
++    <string name="view_real_glass">Live refraction</string>
++    <string name="view_real_glass_summary">Optional GPU effect; turn off for smoother scrolling</string>
  </resources>
 diff --git a/app/src/main/res/values/colors.xml b/app/src/main/res/values/colors.xml
 index 6be1396..8658ab0 100644
@@ -10469,15 +11107,23 @@ index 6be1396..8658ab0 100644
 +    <color name="window_background">#151126</color>
  </resources>
 diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
-index d53026e..ade8c07 100644
+index d53026e..8676172 100644
 --- a/app/src/main/res/values/strings.xml
 +++ b/app/src/main/res/values/strings.xml
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_name" translatable="false">FlowTube</string>
++    <string name="app_name" translatable="false">Avelix View</string>
+ 
+     <string name="tab_home">Главная</string>
+     <string name="tab_subscriptions">Подписки</string>
 @@ -309,7 +309,7 @@
      <string name="channel_members_empty">На этом канале пока нет видео только для спонсоров</string>
      <string name="members_only_badge">Для спонсоров</string>
      <string name="members_only_title">Видео для спонсоров</string>
 -    <string name="members_only_body">Смотреть это видео могут только спонсоры канала. WTube такие видео пока не воспроизводит: посмотреть его можно в приложении YouTube или в браузере.</string>
-+    <string name="members_only_body">Смотреть это видео могут только спонсоры канала. FlowTube такие видео пока не воспроизводит: посмотреть его можно в приложении YouTube или в браузере.</string>
++    <string name="members_only_body">Смотреть это видео могут только спонсоры канала. Avelix View такие видео пока не воспроизводит: посмотреть его можно в приложении YouTube или в браузере.</string>
      <string name="members_only_open">Открыть в YouTube</string>
      <string name="members_only_join">Стать спонсором</string>
      <string name="members_only_channel">Перейти на канал</string>
@@ -10486,11 +11132,11 @@ index d53026e..ade8c07 100644
      <string name="error_http">YouTube ответил ошибкой. Попробуйте позже.</string>
      <string name="error_unavailable">Видео недоступно</string>
 -    <string name="error_age">Видео с возрастным ограничением: WTube не может его открыть</string>
-+    <string name="error_age">Видео с возрастным ограничением: FlowTube не может его открыть</string>
++    <string name="error_age">Видео с возрастным ограничением: Avelix View не может его открыть</string>
      <string name="error_geo">Недоступно в вашей стране</string>
      <string name="error_paid">Платный контент</string>
      <string name="error_members">Это видео только для спонсоров канала</string>
-@@ -491,58 +491,5 @@
+@@ -491,58 +491,8 @@
      <string name="chat_pinned">Закреплено</string>
      <string name="player_go_live">Перейти к эфиру</string>
      <!-- Blocking bypass (dpi/) -->
@@ -10548,6 +11194,9 @@ index d53026e..ade8c07 100644
 -    <string name="dpi_channel">Обход блокировок</string>
 -    <string name="dpi_broken_title">Обход перестал работать</string>
 -    <string name="dpi_broken_text">YouTube снова не грузится. Подобрать способ заново?</string>
++    <string name="view_theme">Тема оформления</string>
++    <string name="view_real_glass">Живое преломление</string>
++    <string name="view_real_glass_summary">Дополнительный GPU-эффект; выключи для максимальной плавности</string>
  </resources>
 diff --git a/app/src/test/kotlin/dev/wahha/wtube/BypassRouteTest.kt b/app/src/test/kotlin/dev/wahha/wtube/BypassRouteTest.kt
 deleted file mode 100644
@@ -11428,12 +12077,15 @@ index 70cffaa..0000000
 -    }
 -}
 diff --git a/app/src/test/kotlin/dev/wahha/wtube/SettingsTest.kt b/app/src/test/kotlin/dev/wahha/wtube/SettingsTest.kt
-index 6b2ae82..65e6296 100644
+index 6b2ae82..59882c7 100644
 --- a/app/src/test/kotlin/dev/wahha/wtube/SettingsTest.kt
 +++ b/app/src/test/kotlin/dev/wahha/wtube/SettingsTest.kt
-@@ -45,7 +45,7 @@ class SettingsTest {
+@@ -43,9 +43,9 @@ class SettingsTest {
+         maxQuality = 1080, maxQualityMobile = 360, speed = 1.5f, subtitles = true, subtitleLanguage = "en",
+         subtitleSize = 3, subtitleBackground = false, doubleTapSeconds = 30, autoplay = false,
          resumePlayback = false, backgroundPlayback = false, pictureInPicture = false, ambientMode = false,
-         liquidGlass = false, saveHistory = false, reportWatching = false, sponsorBlock = false,
+-        liquidGlass = false, saveHistory = false, reportWatching = false, sponsorBlock = false,
++        liquidGlass = false, realGlass = true, viewTheme = "fortnite", saveHistory = false, reportWatching = false, sponsorBlock = false,
          sponsorCategories = setOf("intro"), showDislikes = false, font = 2, textSize = 0, pureBlack = true,
 -        hideWatched = true, hideWatchedRecommended = false, minDurationMinutes = 5, hideStreams = true, demoteSeen = false, membersOnly = 2, coverAccent = false, deArrow = true, updateCheck = false, dpiBypass = true,
 +        hideWatched = true, hideWatchedRecommended = false, minDurationMinutes = 5, hideStreams = true, demoteSeen = false, membersOnly = 2, coverAccent = false, deArrow = true, updateCheck = false,
